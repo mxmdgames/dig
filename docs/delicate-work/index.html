@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Delicate Work — BREAKING GROUND extraction mini-game demo</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<main id="app">
+  <header>
+    <h1>THE DELICATE WORK</h1>
+    <p class="sub">Extraction mini-game demo · BREAKING GROUND</p>
+    <label class="picker">Specimen
+      <select id="specimen">
+        <option value="femur">Triceratops femur — common (wide seam, loud cues)</option>
+        <option value="raptor" selected>Velociraptor skull — rare (narrow seam, quiet cues)</option>
+        <option value="rex">T. rex jaw — legendary, big specimen (plaster jacket finish)</option>
+      </select>
+    </label>
+  </header>
+
+  <section id="meter-panel">
+    <div class="meter-head">
+      <span>BONE INTEGRITY</span>
+      <span id="integrity-num">100%</span>
+      <span id="integrity-grade" class="grade">Pristine</span>
+    </div>
+    <div class="meter-track"><div id="integrity-bar"></div></div>
+    <div id="status-line">Hold the chisel pad to advance along the seam. Listen: the pitch climbs and the tool trembles as you near the fracture point. Release inside it.</div>
+  </section>
+
+  <section id="pit">
+    <svg id="scene" viewBox="0 0 640 360" aria-label="Fossil in matrix">
+      <!-- matrix rock -->
+      <rect x="0" y="0" width="640" height="360" rx="14" fill="#4a3b2c"/>
+      <rect x="0" y="0" width="640" height="360" rx="14" fill="none" stroke="#2c2115" stroke-width="6"/>
+      <!-- the bone: a long fossil femur-ish shape lying diagonally -->
+      <g id="bone" transform="rotate(-14 320 190)">
+        <path d="M150 205 q60 -38 170 -34 q120 4 175 30 q26 12 18 30 q-6 14 -34 12 q-90 -6 -170 -4 q-95 2 -150 -12 q-24 -6 -20 -16 q2 -5 11 -6z"
+              fill="#d8c49a" stroke="#a98f5f" stroke-width="3"/>
+        <ellipse cx="168" cy="198" rx="26" ry="24" fill="#e2d0a4" stroke="#a98f5f" stroke-width="3"/>
+        <ellipse cx="492" cy="212" rx="28" ry="25" fill="#e2d0a4" stroke="#a98f5f" stroke-width="3"/>
+      </g>
+      <g id="cracks"></g>
+      <g id="markers"></g>
+    </svg>
+
+    <div id="track-wrap">
+      <div class="track-label"><span id="point-label">Point 1 of 4 — Probe the seam</span><span id="point-state"></span></div>
+      <div id="track">
+        <div id="spot-reveal"></div>
+        <div id="chisel"></div>
+      </div>
+      <div class="track-ends"><span>solid matrix</span><span>the seam runs somewhere ahead…</span><span>too far = crack</span></div>
+    </div>
+  </section>
+
+  <button id="hold-pad" aria-label="Hold to advance the chisel, release to set it">
+    HOLD TO CHISEL<span>press &amp; hold — release to set the strike · or hold SPACE</span>
+  </button>
+
+  <div id="end-screen" hidden>
+    <h2 id="end-title">Specimen extracted</h2>
+    <div id="end-quality">—</div>
+    <p id="end-detail"></p>
+    <p id="end-payout"></p>
+    <button id="again">Extract another specimen</button>
+  </div>
+</main>
+<script src="delicate-work.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

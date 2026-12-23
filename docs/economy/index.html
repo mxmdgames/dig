@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Economy Flywheel — Test Results</title>
+<style>
+  body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:#171310; color:#f3e9d2; padding:24px 16px 48px; }
+  main { max-width:560px; margin:0 auto; }
+  h1 { font-size:22px; }
+  .big { font-size:34px; font-weight:700; color:#e8b34b; }
+  ul { line-height:1.7; padding-left:20px; font-size:14px; }
+  a { color:#e8b34b; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="../">&larr; All test pages</a></p>
+  <h1>Economy flywheel — automated test run</h1>
+  <p class="big">60 passed, 0 failed</p>
+  <p>The full loop was played end to end by the test harness against the real fossil data: selling and displaying fossils, museum income ticking, buying digging and preservation gear, and the Morrison expedition gate opening. Every check:</p>
+  <ul>
+    <li>PASS  integrityFactor(100) = 1</li>
+    <li>PASS  integrityFactor(0) = 0.15 floor</li>
+    <li>PASS  researchFactor(0) = 0.4 floor</li>
+    <li>PASS  pristine femur pays full 2600</li>
+    <li>PASS  femur @40 pays 2600*0.49 = 1274</li>
+    <li>PASS  femur @0 pays 15% floor = 390</li>
+    <li>PASS  femur research @40 = 75*0.64 = 48</li>
+    <li>PASS  pristine payout &gt; damaged payout</li>
+    <li>PASS  conditionGrade(95)</li>
+    <li>PASS  conditionGrade(10)</li>
+    <li>PASS  starts at 0 credits</li>
+    <li>PASS  cannot buy with empty wallet</li>
+    <li>PASS  Morrison gates unmet at start</li>
+    <li>PASS  Morrison unlock refused</li>
+    <li>PASS  bad destination refused</li>
+    <li>PASS  sale ok</li>
+    <li>PASS  per-bone credits sum to 24300</li>
+    <li>PASS  set completed</li>
+    <li>PASS  set research bonus = 1000 award - 801 bones = 199</li>
+    <li>PASS  museum grade achieved @100 avg</li>
+    <li>PASS  museum-grade bonus = 25% of 24000 midpoint = 6000</li>
+    <li>PASS  total credits from sale = 24300 + 6000</li>
+    <li>PASS  wallet holds 30300</li>
+    <li>PASS  research = full-set award 1000</li>
+    <li>PASS  buy shovel</li>
+    <li>PASS  buy carbide pick</li>
+    <li>PASS  buy fine brush set</li>
+    <li>PASS  re-buy refused as already-owned</li>
+    <li>PASS  digSpeedMult = 1 + .25 + .10 = 1.35</li>
+    <li>PASS  hardLayerPenetration = 1</li>
+    <li>PASS  integrityDamageMult = 0.85 (brush)</li>
+    <li>PASS  mitigateDamage(20) = 17 with brush</li>
+    <li>PASS  credits after gear = 30300 - 1050</li>
+    <li>PASS  museum-grade T. rex display = 20 * 1.0 * 2.5 * 1.5 = 75/min</li>
+    <li>PASS  museum-grade premium applies (75 &gt; 50)</li>
+    <li>PASS  damaged display earns less than pristine (1.9 &lt; 4)</li>
+    <li>PASS  re-cataloguing a sold bone pays nothing (duplicate guard)</li>
+    <li>PASS  display action ok</li>
+    <li>PASS  display pays no sale credits, only the grade bonus (25% of 14000)</li>
+    <li>PASS  museum income per minute (rare grade set: 4 * 2.5 * 1.5)</li>
+    <li>PASS  60 minutes of display income = 900</li>
+    <li>PASS  wallet grew by the accrual</li>
+    <li>PASS  lifetime museum income tracked</li>
+    <li>PASS  velociraptor set completes</li>
+    <li>PASS  research after raptor set = 1000 (trex) + 640 (tri) + 720 (raptor)</li>
+    <li>PASS  deep bore rig bought (research gate 800 met)</li>
+    <li>PASS  hardLayerPenetration now 2</li>
+    <li>PASS  Morrison gates now met</li>
+    <li>PASS  Morrison unlocked</li>
+    <li>PASS  permit fee paid = 5000</li>
+    <li>PASS  re-unlock refused</li>
+    <li>PASS  Morrison set active</li>
+    <li>PASS  locked expedition cannot be set active</li>
+    <li>PASS  credits survive</li>
+    <li>PASS  research survives</li>
+    <li>PASS  owned items survive</li>
+    <li>PASS  expeditions survive</li>
+    <li>PASS  museum income survives</li>
+    <li>PASS  catalogue record survives</li>
+    <li>PASS  partial/old save hydrates with defaults</li>
+  </ul>
+</main>
+</body>
+</html>

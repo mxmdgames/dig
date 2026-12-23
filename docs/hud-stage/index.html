@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Breaking Ground — HUD + Forced-Landscape Stage demo</title>
+<link rel="stylesheet" href="hud.css">
+<style>
+  html, body { margin: 0; padding: 0; background: #000; height: 100%; }
+
+  /* Placeholder "3D view": layered-earth gradient + survey grid. */
+  .demo-field {
+    position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 56px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 56px),
+      linear-gradient(180deg,
+        #8a6b46 0%, #8a6b46 22%,          /* topsoil / sediment */
+        #a9805a 22%, #a9805a 42%,          /* sandstone */
+        #6e625a 42%, #6e625a 60%,          /* shale */
+        #b8ab90 60%, #b8ab90 78%,          /* limestone */
+        #4c3a2c 78%, #4c3a2c 100%);        /* deep deposits */
+    touch-action: none;
+  }
+  .demo-dot {
+    position: absolute;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: #ffd98a;
+    border: 2px solid #2b1d10;
+    box-shadow: 0 0 10px rgba(0,0,0,0.6);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .demo-bone {
+    position: absolute;
+    width: 92px; height: 20px;
+    border-radius: 10px;
+    background: #e8dcc0;
+    border: 2px solid #7a6a4d;
+    transform: rotate(-14deg);
+    opacity: 0.9;
+    z-index: 1;
+  }
+</style>
+</head>
+<body>
+
+<script src="stage.js"></script>
+<script>
+(function () {
+  var stage = BGStage.createStage({});
+
+  /* Placeholder game view inside the stage's game mount. */
+  var hud = BGStage.mountStandardHUD(stage, {
+    onJoystick: function () { /* polled in the frame loop below */ },
+    onAction: function (name) {
+      if (name === 'Interact') {
+        hud.say('Dr. Marlowe', 'Easy with the brush near the edge — that is bone, not rock. Watch the integrity readout.');
+        clearTimeout(hud._dlgTimer);
+        hud._dlgTimer = setTimeout(function () { hud.clearDialogue(); }, 6000);
+      }
+      if (name === 'Precise') toggleFossil();
+      if (name === 'Jump' || name === 'Run' || name === 'Lamp') {
+        hud.setReadout({ layer: lastLayer, depth: lastDepth + ' m  ·  ' + name + ' pressed' });
+      }
+    },
+    onToolSelect: function (i, name) {
+      hud.setReadout({ layer: lastLayer, depth: lastDepth + ' m  ·  tool: ' + name });
+    },
+    onMenu: function (name) {
+      if (name === 'Journal') {
+        return '<p><strong>Demo controls</strong></p>' +
+          '<p>· Drag the joystick — the gold dot moves.<br>' +
+          '· Tap or drag on the ground — the dot jumps to your finger (this proves touch remapping in rotated mode).<br>' +
+          '· <strong>Interact</strong> — a dialogue line in the reserved strip.<br>' +
+          '· <strong>Precise</strong> — toggles the fossil integrity readout.<br>' +
+          '· <strong>Pause → Settings</strong> — the Portrait layout toggle.<br>' +
+          '· Tool bar and action buttons flash when tapped.</p>';
+      }
+      return undefined;
+    }
+  });
+
+  var field = document.createElement('div');
+  field.className = 'demo-field';
+  var bone = document.createElement('div');
+  bone.className = 'demo-bone';
+  bone.style.left = '58%'; bone.style.top = '46%';
+  var dot = document.createElement('div');
+  dot.className = 'demo-dot';
+  field.appendChild(bone);
+  field.appendChild(dot);
+  hud.gameMount.appendChild(field);
+
+  hud.setStatus({ credits: 1250, research: 40, bag: 3 });
+
+  /* Dot state in stage-local coordinates. */
+  var size = stage.size();
+  var dotPos = { x: size.w * 0.3, y: size.h * 0.35 };
+  var lastLayer = 'Topsoil', lastDepth = '0.0';
+
+  function layersFor(yFrac) {
+    if (yFrac < 0.22) return 'Topsoil';
+    if (yFrac < 0.42) return 'Sandstone';
+    if (yFrac < 0.60) return 'Shale';
+    if (yFrac < 0.78) return 'Limestone';
+    return 'Deep deposits';
+  }
+
+  function placeDot() {
+    var s = stage.size();
+    dotPos.x = Math.max(14, Math.min(s.w - 14, dotPos.x));
+    dotPos.y = Math.max(14, Math.min(s.h - 14, dotPos.y));
+    dot.style.left = dotPos.x + 'px';
+    dot.style.top = dotPos.y + 'px';
+    lastLayer = layersFor(dotPos.y / s.h);
+    lastDepth = (dotPos.y / s.h * 12).toFixed(1);
+    hud.setReadout({ layer: lastLayer, depth: lastDepth + ' m' });
+  }
+  placeDot();
+  stage.onLayoutChange(placeDot);
+
+  /* Tap / drag on the ground: dot goes exactly under the finger.
+     This is the remapping proof — coordinates pass through stage.toLocal(). */
+  var dragging = false;
+  field.addEventListener('pointerdown', function (e) {
+    dragging = true;
+    try { field.setPointerCapture(e.pointerId); } catch (err) {}
+    var p = stage.toLocal(e.clientX, e.clientY);
+    dotPos.x = p.x; dotPos.y = p.y; placeDot();
+  });
+  field.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var p = stage.toLocal(e.clientX, e.clientY);
+    dotPos.x = p.x; dotPos.y = p.y; placeDot();
+  });
+  field.addEventListener('pointerup', function () { dragging = false; });
+  field.addEventListener('pointercancel', function () { dragging = false; });
+
+  /* Joystick drives the dot continuously. */
+  (function frame() {
+    var v = hud.joystick.vector;
+    if (v.x !== 0 || v.y !== 0) {
+      dotPos.x += v.x * 4.2;
+      dotPos.y += v.y * 4.2;
+      placeDot();
+    }
+    requestAnimationFrame(frame);
+  })();
+
+  /* Fake fossil integrity readout, toggled by the Precise button. */
+  var fossilOn = false, fossilTimer = null;
+  function toggleFossil() {
+    fossilOn = !fossilOn;
+    if (fossilOn) {
+      var pct = 88;
+      hud.showFossil(pct);
+      fossilTimer = setInterval(function () {
+        pct = 84 + Math.round(Math.random() * 14);
+        hud.showFossil(pct);
+      }, 700);
+    } else {
+      clearInterval(fossilTimer);
+      hud.hideFossil();
+    }
+  }
+
+  hud.say('Dr. Marlowe', 'Demo build. Open the Journal for what to try — and turn the phone sideways if you are holding it upright.');
+  setTimeout(function () { hud.clearDialogue(); }, 7000);
+})();
+</script>
+</body>
+</html>

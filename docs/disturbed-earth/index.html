@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Breaking Ground — Disturbed Earth Test Harness</title>
+<style>
+  body { background:#141210; color:#e8e0cf; font-family: Georgia, serif; margin: 24px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { color:#b8ab90; margin: 0 0 18px; font-size: 14px; max-width: 900px; }
+  .row { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+  figure { margin: 0; }
+  figcaption { text-align: center; margin-top: 6px; font-size: 14px; color:#cfc3a5; }
+  canvas { border: 2px solid #3a332a; image-rendering: pixelated; background:#000; }
+  .controls { margin: 18px 0; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  button { background:#7e3b26; color:#f3ead6; border:1px solid #a5573a; padding:8px 14px;
+           font-family: Georgia, serif; font-size: 14px; cursor: pointer; border-radius: 4px; }
+  button:hover { background:#97502f; }
+  label { font-size: 14px; color:#cfc3a5; }
+  input[type=number] { width: 70px; background:#241f19; color:#e8e0cf; border:1px solid #3a332a; padding:6px; }
+  .legend { margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 6px 18px; max-width: 1000px; font-size: 13px; }
+  .legend span.swatch { display:inline-block; width:14px; height:14px; margin-right:8px;
+                        border:1px solid #000; vertical-align: -2px; }
+  .notes { margin-top: 18px; font-size: 14px; color:#b8ab90; max-width: 900px; line-height: 1.5; }
+  .notes b { color:#e8e0cf; }
+</style>
+</head>
+<body>
+<h1>Disturbed Earth — Cross-Section Test Harness</h1>
+<p class="sub">Left: the corrected stratigraphic column, undisturbed (topsoil &rarr; Hell Creek mudstone &rarr;
+Hell Creek sandstone &rarr; Djadochta shale &rarr; Niobrara limestone &rarr; Morrison deep deposits).
+Right: the same grid after a fault (one consistent throw — the whole stack steps), a dike with its baked rim,
+a sill with baked margins top <i>and</i> bottom, and fissures (open black slots and bright quartz/calcite veins).
+Fossil-damage zones near fissures are outlined in red on the right.</p>
+
+<div class="controls">
+  <label>Seed <input type="number" id="seed" value="7"></label>
+  <label>Fault throw <input type="number" id="throw" value="4" min="1" max="10"></label>
+  <label>Fissures <input type="number" id="fissures" value="5" min="0" max="12"></label>
+  <button id="regen">Regenerate</button>
+</div>
+
+<div class="row">
+  <figure>
+    <canvas id="before" width="576" height="384"></canvas>
+    <figcaption>Before — undisturbed column</figcaption>
+  </figure>
+  <figure>
+    <canvas id="after" width="576" height="384"></canvas>
+    <figcaption>After — fault + dike + sill + fissures</figcaption>
+  </figure>
+</div>
+
+<div class="legend" id="legend"></div>
+
+<div class="notes">
+  <p><b>What to check:</b> (1) Every layer steps by the SAME amount at the fault — match the bands across
+  the dark gouge seam. (2) The near-black dike slashes across all layers with an orange baked rim on both
+  sides — it is a sheet cutting the stack, never a layer. (3) The sill runs between two layers but is
+  given away by baked rock above AND below it. (4) Veins are thin bright lines that only follow cracks;
+  open fissures are black slots. (5) Nothing inside the dike is a fossil — it was molten rock.</p>
+</div>
+
+<script src="disturbed-earth.js"></script>
+<script>
+  var DE = window.DisturbedEarth;
+  var W = 96, H = 64, CELL = 6;
+
+  // Legend
+  var legend = document.getElementById('legend');
+  Object.keys(DE.MATERIALS).forEach(function (k) {
+    var m = DE.MATERIALS[k];
+    var div = document.createElement('div');
+    div.innerHTML = '<span class="swatch" style="background:' + m.color + '"></span>' +
+      m.name + (m.igneous ? ' (igneous — no fossils, ever)' : '');
+    legend.appendChild(div);
+  });
+
+  function draw(canvas, grid, damageZones) {
+    var ctx = canvas.getContext('2d');
+    for (var y = 0; y < grid.height; y++) {
+      for (var x = 0; x < grid.width; x++) {
+        ctx.fillStyle = DE.MATERIALS[grid.get(x, y)].color;
+        ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+      }
+    }
+    if (damageZones) {
+      ctx.strokeStyle = 'rgba(255,40,40,0.85)';
+      ctx.lineWidth = 1;
+      damageZones.forEach(function (c) {
+        ctx.strokeRect(c.x * CELL + 0.5, c.y * CELL + 0.5, CELL - 1, CELL - 1);
+      });
+    }
+  }
+
+  function build() {
+    var seed = parseInt(document.getElementById('seed').value, 10) || 1;
+    var throwCells = parseInt(document.getElementById('throw').value, 10) || 4;
+    var fissureCount = parseInt(document.getElementById('fissures').value, 10) || 0;
+
+    var before = DE.createLayeredGrid(W, H);
+    var after = before.clone();
+
+    // Find the shale/limestone boundary row for the sill, from the grid itself.
+    var sillY = 0;
+    for (var y = 0; y < H; y++) { if (after.get(10, y) === 'LIMESTONE') { sillY = y; break; } }
+
+    var result = DE.disturb(after, {
+      fault:    { x0: 30, dip: 0.30, throw: throwCells, downSide: 'east', gougeWidth: 1 },
+      dike:     { x0: 62, slope: 0.22, width: 2, bakedWidth: 1 },
+      sill:     { yTop: sillY, xStart: 6, xEnd: 44, thickness: 2, bakedWidth: 1 },
+      fissures: { count: fissureCount, seed: seed, fillRatio: 0.6 },
+      damageRadius: 1
+    });
+
+    draw(document.getElementById('before'), before, null);
+    draw(document.getElementById('after'), after, result.damageZones);
+  }
+
+  document.getElementById('regen').addEventListener('click', build);
+  build();
+</script>
+</body>
+</html>
