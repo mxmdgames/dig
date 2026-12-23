@@ -20,45 +20,79 @@
     </label>
   </header>
 
-  <section id="meter-panel">
-    <div class="meter-head">
-      <span>BONE INTEGRITY</span>
-      <span id="integrity-num">100%</span>
-      <span id="integrity-grade" class="grade">Pristine</span>
+  <!-- One-screen "how it works" legend. Shown once per page load, skippable. -->
+  <div id="howto" hidden>
+    <div class="howto-card">
+      <h2>HOW IT WORKS</h2>
+      <p class="howto-lede">Hold to advance the chisel along the gauge.<br>
+      <strong>Release while the chisel is inside the glowing green band.</strong></p>
+      <div class="howto-row clean"><span class="howto-chip">●</span>
+        <div><strong>CLEAN RELEASE</strong><span>Released inside the band. The section lifts free.</span></div></div>
+      <div class="howto-row blunt"><span class="howto-chip">●</span>
+        <div><strong>BLUNT — TOO EARLY</strong><span>Released before the band. Safe, but barely frees the bone.</span></div></div>
+      <div class="howto-row crack"><span class="howto-chip">●</span>
+        <div><strong>CRACKED — TOO FAR</strong><span>Held past the band into the red. The matrix cracks into the bone.</span></div></div>
+      <p class="howto-note">The band glows brighter as you near it. When it glows solid and the
+      gauge turns green — <strong>RELEASE NOW</strong>. Works fully muted: your eyes are enough.</p>
+      <button id="howto-start">Got it — to the dig</button>
     </div>
-    <div class="meter-track"><div id="integrity-bar"></div></div>
-    <div id="status-line">Hold the chisel pad to advance along the seam. Listen: the pitch climbs and the tool trembles as you near the fracture point. Release inside it.</div>
+  </div>
+
+  <!-- Loadout: pick at most 2 consumable assists before the session starts. -->
+  <section id="loadout" hidden>
+    <h2>LOADOUT <span>— assists are single-use, gone whether the run goes well or not</span></h2>
+    <div id="loadout-items"></div>
+    <p id="loadout-note">Pick at most <strong>2</strong>. Choose when the bone is worth it — a shim spent on a common femur is a shim the T. rex doesn't get.</p>
+    <button id="begin">Begin extraction</button>
   </section>
 
-  <section id="pit">
-    <svg id="scene" viewBox="0 0 640 360" aria-label="Fossil in matrix">
-      <!-- matrix rock -->
-      <rect x="0" y="0" width="640" height="360" rx="14" fill="#4a3b2c"/>
-      <rect x="0" y="0" width="640" height="360" rx="14" fill="none" stroke="#2c2115" stroke-width="6"/>
-      <!-- the bone: a long fossil femur-ish shape lying diagonally -->
-      <g id="bone" transform="rotate(-14 320 190)">
-        <path d="M150 205 q60 -38 170 -34 q120 4 175 30 q26 12 18 30 q-6 14 -34 12 q-90 -6 -170 -4 q-95 2 -150 -12 q-24 -6 -20 -16 q2 -5 11 -6z"
-              fill="#d8c49a" stroke="#a98f5f" stroke-width="3"/>
-        <ellipse cx="168" cy="198" rx="26" ry="24" fill="#e2d0a4" stroke="#a98f5f" stroke-width="3"/>
-        <ellipse cx="492" cy="212" rx="28" ry="25" fill="#e2d0a4" stroke="#a98f5f" stroke-width="3"/>
-      </g>
-      <g id="cracks"></g>
-      <g id="markers"></g>
-    </svg>
-
-    <div id="track-wrap">
-      <div class="track-label"><span id="point-label">Point 1 of 4 — Probe the seam</span><span id="point-state"></span></div>
-      <div id="track">
-        <div id="spot-reveal"></div>
-        <div id="chisel"></div>
+  <div id="session-ui" hidden>
+    <section id="meter-panel">
+      <div class="meter-head">
+        <span>BONE INTEGRITY</span>
+        <span id="integrity-num">100%</span>
+        <span id="integrity-grade" class="grade">Pristine</span>
       </div>
-      <div class="track-ends"><span>solid matrix</span><span>the seam runs somewhere ahead…</span><span>too far = crack</span></div>
-    </div>
-  </section>
+      <div class="meter-track"><div id="integrity-bar"></div></div>
+      <div id="status-line">Hold the chisel pad to advance along the seam. Release inside the glowing band.</div>
+    </section>
 
-  <button id="hold-pad" aria-label="Hold to advance the chisel, release to set it">
-    HOLD TO CHISEL<span>press &amp; hold — release to set the strike · or hold SPACE</span>
-  </button>
+    <section id="pit">
+      <svg id="scene" viewBox="0 0 640 360" aria-label="Fossil in matrix">
+        <!-- matrix rock -->
+        <rect x="0" y="0" width="640" height="360" rx="14" fill="#4a3b2c"/>
+        <rect x="0" y="0" width="640" height="360" rx="14" fill="none" stroke="#2c2115" stroke-width="6"/>
+        <!-- the bone: a long fossil femur-ish shape lying diagonally -->
+        <g id="bone" transform="rotate(-14 320 190)">
+          <path d="M150 205 q60 -38 170 -34 q120 4 175 30 q26 12 18 30 q-6 14 -34 12 q-90 -6 -170 -4 q-95 2 -150 -12 q-24 -6 -20 -16 q2 -5 11 -6z"
+                fill="#d8c49a" stroke="#a98f5f" stroke-width="3"/>
+          <ellipse cx="168" cy="198" rx="26" ry="24" fill="#e2d0a4" stroke="#a98f5f" stroke-width="3"/>
+          <ellipse cx="492" cy="212" rx="28" ry="25" fill="#e2d0a4" stroke="#a98f5f" stroke-width="3"/>
+        </g>
+        <g id="hairlines"></g>
+        <g id="cracks"></g>
+        <g id="markers"></g>
+      </svg>
+
+      <div id="track-wrap">
+        <div class="track-label"><span id="point-label">Point 1 of 4 — Probe the seam</span><span id="point-state"></span></div>
+        <div id="coach" hidden></div>
+        <div id="now-flag" hidden>RELEASE NOW!</div>
+        <div id="track">
+          <div id="gauge-fill"></div>
+          <div id="band"></div>
+          <div id="danger"></div>
+          <div id="chisel"></div>
+        </div>
+        <div class="track-ends"><span>solid matrix</span><span>release inside the green band</span><span>red zone = crack</span></div>
+        <div id="result-banner" hidden></div>
+      </div>
+    </section>
+
+    <button id="hold-pad" aria-label="Hold to advance the chisel, release to set it">
+      HOLD TO CHISEL<span>press &amp; hold — release inside the green band · or hold SPACE</span>
+    </button>
+  </div>
 
   <div id="end-screen" hidden>
     <h2 id="end-title">Specimen extracted</h2>
