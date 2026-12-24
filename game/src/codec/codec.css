@@ -1,0 +1,163 @@
+/* Marlowe codec — shared by the vanilla CodecCall (slice HUD) and the
+ * React CodecPanel (main game). PS1-codec homage in layout only: a
+ * portrait window with scanlines and a green phosphor grade, a frequency
+ * readout, signal bars. All chrome is drawn here — no ripped assets,
+ * fonts, or logos. Palette stays the game's: warm dark panel, sand
+ * border, with the codec green reserved for the radio details. */
+
+.bg-codec {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(13, 15, 12, 0.9);
+  border: 1px solid rgba(143, 216, 174, 0.38);
+  border-radius: 10px;
+  color: #f0e6d6;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.5), inset 0 0 42px rgba(64, 160, 105, 0.07);
+  padding: 10px 14px 9px;
+  font-family: Georgia, serif;
+  overflow: hidden;
+}
+/* faint horizontal banding over the whole panel, like an old CRT feed */
+.bg-codec::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.022) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+.bg-codec-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid rgba(143, 216, 174, 0.22);
+  padding-bottom: 6px;
+  margin-bottom: 9px;
+}
+.bg-codec-name {
+  font-size: 17px;
+  letter-spacing: 0.22em;
+  color: #c9f2d8;
+  line-height: 1.1;
+}
+.bg-codec-subject {
+  font-size: 11.5px;
+  letter-spacing: 0.1em;
+  color: #b8a888;
+  margin-top: 2px;
+  text-transform: uppercase;
+}
+.bg-codec-freq {
+  text-align: right;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #8fd8ae;
+  white-space: nowrap;
+}
+.bg-codec-freq-num { font-size: 16px; letter-spacing: 0.08em; }
+.bg-codec-freq-label { font-size: 9.5px; letter-spacing: 0.18em; opacity: 0.75; }
+.bg-codec-bars { display: inline-flex; gap: 2px; align-items: flex-end; margin-left: 8px; vertical-align: baseline; }
+.bg-codec-bars i {
+  display: block;
+  width: 3px;
+  background: #8fd8ae;
+  animation: bg-codec-bar 1.6s ease-in-out infinite;
+}
+.bg-codec-bars i:nth-child(1) { height: 4px; animation-delay: 0s; }
+.bg-codec-bars i:nth-child(2) { height: 6px; animation-delay: 0.18s; }
+.bg-codec-bars i:nth-child(3) { height: 8px; animation-delay: 0.36s; }
+.bg-codec-bars i:nth-child(4) { height: 10px; animation-delay: 0.54s; }
+.bg-codec-bars i:nth-child(5) { height: 12px; animation-delay: 0.72s; }
+@keyframes bg-codec-bar { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+.bg-codec-body { display: flex; gap: 13px; align-items: stretch; }
+.bg-codec-portrait {
+  position: relative;
+  flex: 0 0 auto;
+  width: 102px;
+  height: 122px;
+  border: 1px solid rgba(143, 216, 174, 0.5);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #0a0d0a;
+}
+.bg-codec-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  /* the phosphor grade: a gentle green-teal cast over the photo */
+  filter: sepia(0.28) hue-rotate(52deg) saturate(0.72) contrast(1.06) brightness(0.97);
+}
+.bg-codec-scan {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, transparent 0%, rgba(160, 255, 200, 0.05) 46%, rgba(160, 255, 200, 0.11) 50%, rgba(160, 255, 200, 0.05) 54%, transparent 100%);
+  background-size: 100% 220%;
+  animation: bg-codec-scanband 5.5s linear infinite;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55);
+}
+@keyframes bg-codec-scanband { from { background-position: 0 -120%; } to { background-position: 0 120%; } }
+
+.bg-codec-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.bg-codec-line { font-size: 16px; line-height: 1.45; }
+.bg-codec-cursor {
+  display: inline-block;
+  width: 8px; height: 14px;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background: #8fd8ae;
+  animation: bg-codec-blink 0.8s steps(1) infinite;
+}
+@keyframes bg-codec-blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0; } }
+.bg-codec-learned { font-size: 12.5px; color: #b8a888; font-style: italic; margin-top: 6px; }
+
+.bg-codec-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 7px;
+}
+.bg-codec-wave { display: inline-flex; gap: 2.5px; align-items: center; height: 14px; }
+.bg-codec-wave i {
+  display: block;
+  width: 3px;
+  height: 4px;
+  background: rgba(143, 216, 174, 0.85);
+  border-radius: 1px;
+}
+.bg-codec.speaking .bg-codec-wave i { animation: bg-codec-wave 0.7s ease-in-out infinite; }
+.bg-codec-wave i:nth-child(3n) { animation-delay: 0.12s; }
+.bg-codec-wave i:nth-child(4n) { animation-delay: 0.24s; }
+.bg-codec-wave i:nth-child(5n) { animation-delay: 0.3s; }
+.bg-codec-wave i:nth-child(7n) { animation-delay: 0.18s; }
+@keyframes bg-codec-wave { 0%, 100% { height: 4px; } 50% { height: 13px; } }
+.bg-codec-hint { font-size: 11.5px; color: #8a7c64; white-space: nowrap; }
+.bg-codec-progress { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: #8fd8ae; opacity: 0.8; }
+.bg-codec-btn {
+  font-family: Georgia, serif;
+  font-size: 12.5px;
+  color: #c9f2d8;
+  background: rgba(64, 160, 105, 0.14);
+  border: 1px solid rgba(143, 216, 174, 0.45);
+  border-radius: 6px;
+  padding: 5px 11px;
+  cursor: pointer;
+}
+.bg-codec-btn:hover { background: rgba(64, 160, 105, 0.28); }
+
+@media (max-width: 560px) {
+  .bg-codec-portrait { width: 74px; height: 90px; }
+  .bg-codec-line { font-size: 14.5px; }
+  .bg-codec-name { font-size: 15px; }
+}

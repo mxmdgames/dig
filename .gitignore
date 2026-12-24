@@ -1,0 +1,17 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Node / build noise if modules are ever built locally
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Runtime / local state
+*.log
+.env
+.env.*
