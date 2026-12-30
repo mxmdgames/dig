@@ -1,0 +1,1 @@
+export{t as GLTFLoader}from"./sliceMain--43ScHMQ.js";
